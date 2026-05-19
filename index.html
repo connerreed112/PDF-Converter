@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <title>Document → Excel Converter</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ╔══════════════════════  HEADER  ══════════════════════╗ -->
+  <header>
+    <div class="header-left">
+      <svg class="logo" viewBox="0 0 24 24" width="28" height="28">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="none" stroke="currentColor" stroke-width="2"/>
+        <polyline points="14 2 14 8 20 8" fill="none" stroke="currentColor" stroke-width="2"/>
+        <line x1="8" y1="13" x2="16" y2="13" stroke="currentColor" stroke-width="2"/>
+        <line x1="8" y1="17" x2="16" y2="17" stroke="currentColor" stroke-width="2"/>
+      </svg>
+      <h1>Document → Excel Converter</h1>
+    </div>
+    <button id="btn-settings" class="icon-btn" title="Settings">
+      <svg viewBox="0 0 24 24" width="22" height="22">
+        <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="2"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- ╔══════════════════════  MAIN  ══════════════════════╗ -->
+  <main>
+    <!-- ── Drop Zone ─────────────────────────────────────── -->
+    <section id="drop-zone" class="drop-zone">
+      <div class="drop-zone-content">
+        <svg class="drop-icon" viewBox="0 0 64 64" width="64" height="64">
+          <rect x="8" y="8" width="48" height="48" rx="8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="6 4"/>
+          <path d="M32 20v24M20 32h24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <p class="drop-text">Drag & drop <strong>PDF</strong> or <strong>Word</strong> files here</p>
+        <p class="drop-subtext">or <button id="btn-browse" class="link-btn">browse files</button></p>
+      </div>
+    </section>
+
+    <!-- ── File Queue ────────────────────────────────────── -->
+    <section id="file-queue-section" class="file-queue-section hidden">
+      <div class="section-header">
+        <h2>Files to Convert</h2>
+        <button id="btn-clear-queue" class="text-btn danger">Clear All</button>
+      </div>
+      <ul id="file-list" class="file-list"></ul>
+      <div class="action-bar">
+        <div class="action-left">
+          <button id="btn-add-more" class="text-btn">+ Add More Files</button>
+        </div>
+        <div class="action-right">
+          <button id="btn-convert" class="primary-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18">
+              <path d="M5 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Convert to Excel
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Progress ──────────────────────────────────────── -->
+    <section id="progress-section" class="progress-section hidden">
+      <div class="section-header">
+        <h2>Processing</h2>
+        <button id="btn-cancel" class="text-btn danger">Cancel</button>
+      </div>
+      <div class="progress-bar-container">
+        <div id="progress-bar" class="progress-bar" style="width:0%"></div>
+      </div>
+      <p id="progress-status" class="progress-status">Preparing...</p>
+      <div id="log-container" class="log-container">
+        <pre id="log-output"></pre>
+      </div>
+    </section>
+
+    <!-- ── Results ───────────────────────────────────────── -->
+    <section id="results-section" class="results-section hidden">
+      <div class="results-card success">
+        <svg viewBox="0 0 24 24" width="48" height="48">
+          <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M8 12l3 3 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h2>Conversion Complete!</h2>
+        <p id="results-summary"></p>
+        <div class="results-actions">
+          <button id="btn-open-file" class="primary-btn">Open Excel File</button>
+          <button id="btn-show-folder" class="text-btn">Show in Folder</button>
+          <button id="btn-convert-more" class="text-btn">Convert More Files</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ╔══════════════════════  SETTINGS MODAL  ══════════════════════╗ -->
+  <div id="settings-modal" class="modal hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button id="btn-close-settings" class="icon-btn">
+          <svg viewBox="0 0 24 24" width="20" height="20">
+            <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="input-api-key">Anthropic API Key</label>
+          <input type="password" id="input-api-key" placeholder="sk-ant-..." autocomplete="off" />
+          <p class="form-hint">Your key is stored locally and never shared. Get one at <em>console.anthropic.com</em>.</p>
+        </div>
+        <div class="form-group">
+          <label for="select-model">Claude Model</label>
+          <select id="select-model">
+            <option value="claude-sonnet-4-20250514">Claude Sonnet 4 (recommended)</option>
+            <option value="claude-opus-4-20250514">Claude Opus 4 (most capable)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="input-batch-size">Pages per API call</label>
+          <select id="input-batch-size">
+            <option value="1">1 page</option>
+            <option value="3">3 pages</option>
+            <option value="5" selected>5 pages</option>
+            <option value="10">10 pages</option>
+            <option value="20">20 pages</option>
+          </select>
+          <p class="form-hint">More pages per call = fewer API calls but higher token usage per call. 5 is a good balance.</p>
+        </div>
+        <div class="form-group">
+          <label for="input-confidence-threshold">Confidence threshold for flagging</label>
+          <select id="input-confidence-threshold">
+            <option value="0.6">0.6 – Flag more rows</option>
+            <option value="0.7">0.7 – Balanced</option>
+            <option value="0.8" selected>0.8 – Flag only uncertain</option>
+            <option value="0.9">0.9 – Flag most rows</option>
+          </select>
+          <p class="form-hint">Rows with any field confidence below this threshold are flagged for review.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-save-settings" class="primary-btn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

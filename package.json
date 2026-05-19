@@ -1,0 +1,19 @@
+{
+  "name": "pdf-to-excel-converter",
+  "version": "1.0.0",
+  "description": "Convert PDFs and Word docs to structured Excel using Claude AI vision",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "pdf-lib": "^1.17.1",
+    "mammoth": "^1.8.0",
+    "exceljs": "^4.4.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0"
+  }
+}
